@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>戦国武将SNS投稿クイズ</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:"Yu Gothic","Hiragino Sans",sans-serif;
+  background:linear-gradient(135deg,#1f1300,#7c2d12,#111827);
+  color:#fff;
+}
+.layout{
+  display:flex;
+  justify-content:center;
+  align-items:flex-start;
+  gap:20px;
+  padding:20px;
+}
+.game{
+  width:100%;
+  max-width:760px;
+  background:rgba(0,0,0,.66);
+  border:2px solid #f59e0b;
+  border-radius:18px;
+  padding:26px;
+  box-shadow:0 14px 35px rgba(0,0,0,.35);
+}
+h1{
+  text-align:center;
+  color:#fde68a;
+  margin-top:0;
+}
+.sub{
+  text-align:center;
+  color:#fef3c7;
+  margin-bottom:24px;
+  line-height:1.7;
+}
+.status{
+  display:flex;
+  justify-content:space-between;
+  color:#fde68a;
+  font-weight:bold;
+  margin-bottom:20px;
+}
+.post-card{
+  background:#0f172a;
+  border:1px solid rgba(255,255,255,.16);
+  border-radius:18px;
+  padding:18px;
+  margin-bottom:20px;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.04);
+}
+.profile{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin-bottom:14px;
+}
+.avatar{
+  width:46px;
+  height:46px;
+  border-radius:50%;
+  background:linear-gradient(135deg,#f59e0b,#dc2626);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:1.35rem;
+  font-weight:bold;
+}
+.name{
+  font-weight:bold;
+  color:#fff7ed;
+}
+.handle{
+  color:#94a3b8;
+  font-size:.9rem;
+}
+.question{
+  white-space:pre-line;
+  line-height:1.8;
+  font-size:1.14rem;
+  color:#f8fafc;
+}
+.tags{
+  margin-top:14px;
+  color:#93c5fd;
+  font-size:.95rem;
+}
+.choices{
+  display:grid;
+  gap:12px;
+}
+button{
+  border:none;
+  border-radius:12px;
+  padding:15px;
+  font-size:1rem;
+  font-weight:bold;
+  cursor:pointer;
+  background:#fffbeb;
+  color:#451a03;
+  transition:.15s;
+}
+button:hover{
+  background:#fef3c7;
+  transform:translateY(-1px);
+}
+button.correct{
+  background:#22c55e;
+  color:#fff;
+}
+button.wrong{
+  background:#dc2626;
+  color:#fff;
+}
+button:disabled{
+  cursor:not-allowed;
+  transform:none;
+}
+.result{
+  margin-top:18px;
+  min-height:50px;
+  line-height:1.7;
+  font-weight:bold;
+}
+.explain{
+  color:#e5e7eb;
+  margin-top:8px;
+  font-weight:normal;
+}
+.restart{
+  display:none;
+  margin-top:20px;
+  width:100%;
+  background:#ea580c;
+  color:#fff;
+}
+.ad-area{
+  width:320px;
+  min-width:320px;
+  position:sticky;
+  top:20px;
+}
+.ad-box{
+  background:rgba(0,0,0,.55);
+  border:2px solid #f59e0b;
+  border-radius:14px;
+  padding:12px;
+}
+.ad-title{
+  text-align:center;
+  color:#fde68a;
+  font-weight:bold;
+  margin-bottom:10px;
+}
+.note{
+  margin-top:18px;
+  color:#cbd5e1;
+  font-size:.9rem;
+  line-height:1.7;
+}
+@media(max-width:1000px){
+  .layout{flex-direction:column;align-items:center;}
+  .ad-area{width:100%;min-width:auto;position:static;}
+}
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+  <div class="game">
+    <h1>戦国武将SNS投稿クイズ</h1>
+    <div class="sub">もし戦国武将がSNSを使っていたら？ 投稿文のクセ・出来事・名言から「誰の投稿風か」を当てよう！</div>
+
+    <div class="status">
+      <div id="count">1 / 50</div>
+      <div id="score">正解 0</div>
+    </div>
+
+    <div class="post-card">
+      <div class="profile">
+        <div class="avatar">武</div>
+        <div>
+          <div class="name">戦国アカウント</div>
+          <div class="handle">@sengoku_post</div>
+        </div>
+      </div>
+      <div id="question" class="question"></div>
+      <div id="tags" class="tags"></div>
+    </div>
+
+    <div id="choices" class="choices"></div>
+    <div id="result" class="result"></div>
+
+    <button id="restart" class="restart" onclick="restartGame()">もう一度遊ぶ</button>
+
+    <div class="note">
+      ※このクイズは史実・逸話・人物イメージをもとにした「SNS投稿風」の歴史雑学クイズです。投稿文は創作です。
+    </div>
+  </div>
+
+  <div class="ad-area">
+    <div class="ad-box">
+      <div class="ad-title">スポンサー</div>
+
+      <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8398161859137802"
+       crossorigin="anonymous"></script>
+      <!-- チェス -->
+      <ins class="adsbygoogle"
+       style="display:block"
+       data-ad-client="ca-pub-8398161859137802"
+       data-ad-slot="5599163841"
+       data-ad-format="auto"
+       data-full-width-responsive="true"></ins>
+      <script>
+       (adsbygoogle = window.adsbygoogle || []).push({});
+      </script>
+
+    </div>
+  </div>
+
+</div>
+
+<script>
+const baseQuizData = [
+  {
+    q:"天下、そろそろ取りに行く。まずは尾張から。常識？そんなものは桶狭間に置いてきた。",
+    tags:"#尾張 #桶狭間 #天下布武",
+    choices:["織田信長","武田信玄","毛利元就","北条氏康"],
+    answer:"織田信長",
+    explain:"尾張出身で桶狭間の戦いに勝利し、天下布武を掲げた人物です。"
+  },
+  {
+    q:"鳴かぬなら、鳴くまで待つ派です。急がば回れ。最後に座った者が勝ち。",
+    tags:"#忍耐 #関ヶ原 #江戸幕府",
+    choices:["徳川家康","豊臣秀吉","真田昌幸","上杉謙信"],
+    answer:"徳川家康",
+    explain:"忍耐のイメージが強く、関ヶ原の戦い後に江戸幕府を開いた人物です。"
+  },
+  {
+    q:"出世に血筋は関係ない。草履取りからでも天下人になれるって証明してみせる。",
+    tags:"#出世 #太閤 #大阪城",
+    choices:["豊臣秀吉","明智光秀","石田三成","柴田勝家"],
+    answer:"豊臣秀吉",
+    explain:"低い身分から出世して天下統一を成し遂げた戦国武将です。"
+  },
+  {
+    q:"風林火山、今日も発動中。動かざること山のごとし、でも攻める時は火のごとし。",
+    tags:"#甲斐 #風林火山 #騎馬軍団",
+    choices:["武田信玄","伊達政宗","前田利家","長宗我部元親"],
+    answer:"武田信玄",
+    explain:"甲斐の大名で、軍旗『風林火山』で有名です。"
+  },
+  {
+    q:"義のためなら越後からでも出陣する。塩も送る。敵でも筋は通す。",
+    tags:"#越後 #義 #川中島",
+    choices:["上杉謙信","武田信玄","島津義弘","黒田官兵衛"],
+    answer:"上杉謙信",
+    explain:"越後の龍と呼ばれ、義を重んじた武将として知られます。"
+  },
+  {
+    q:"敵は本能寺にあり。今夜、歴史の通知欄が荒れる。",
+    tags:"#本能寺 #謀反 #山崎",
+    choices:["明智光秀","織田信長","細川忠興","足利義昭"],
+    answer:"明智光秀",
+    explain:"本能寺の変で織田信長を討った武将です。"
+  },
+  {
+    q:"三本の矢、一本ずつ折ろうとするな。家もチームも連携がすべて。",
+    tags:"#毛利家 #三本の矢 #中国地方",
+    choices:["毛利元就","宇喜多秀家","大友宗麟","尼子経久"],
+    answer:"毛利元就",
+    explain:"三本の矢の逸話で知られる、中国地方の大名です。"
+  },
+  {
+    q:"独眼竜、参上。ちょっと遅れて生まれたけど、派手さでは誰にも負けない。",
+    tags:"#奥州 #独眼竜 #伊達男",
+    choices:["伊達政宗","最上義光","佐竹義重","蒲生氏郷"],
+    answer:"伊達政宗",
+    explain:"奥州の独眼竜として知られる、派手なイメージの強い武将です。"
+  },
+  {
+    q:"この城、落とせるものなら落としてみよ。小田原でじっくり守るのが北条流。",
+    tags:"#小田原城 #後北条 #関東",
+    choices:["北条氏康","北条早雲","今川義元","里見義堯"],
+    answer:"北条氏康",
+    explain:"小田原城を本拠とした後北条氏の名君です。"
+  },
+  {
+    q:"海道一の弓取り、上洛します。なお油断は禁物らしい。",
+    tags:"#今川家 #桶狭間 #海道一",
+    choices:["今川義元","織田信長","斎藤道三","朝倉義景"],
+    answer:"今川義元",
+    explain:"海道一の弓取りと呼ばれ、桶狭間の戦いで敗れた大名です。"
+  },
+  {
+    q:"豊臣政権の数字担当です。計算は合ってる。人望だけ、なぜか合わない。",
+    tags:"#五奉行 #関ヶ原 #佐和山",
+    choices:["石田三成","大谷吉継","小西行長","福島正則"],
+    answer:"石田三成",
+    explain:"豊臣政権の奉行として活躍し、関ヶ原で西軍の中心となりました。"
+  },
+  {
+    q:"病でも友情は裏切らない。三成、負け戦でも付き合うぞ。",
+    tags:"#友情 #関ヶ原 #義",
+    choices:["大谷吉継","石田三成","島左近","小早川秀秋"],
+    answer:"大谷吉継",
+    explain:"病を抱えながらも石田三成に味方した武将として知られます。"
+  },
+  {
+    q:"寝返りの通知、押すか迷ってます。関ヶ原のタイムラインが重すぎる。",
+    tags:"#関ヶ原 #寝返り #小早川",
+    choices:["小早川秀秋","宇喜多秀家","脇坂安治","加藤清正"],
+    answer:"小早川秀秋",
+    explain:"関ヶ原の戦いで西軍から東軍へ寝返ったことで有名です。"
+  },
+  {
+    q:"愛の字を兜に掲げて出陣。見た目のインパクトも忠義も大事。",
+    tags:"#愛 #直江状 #上杉家",
+    choices:["直江兼続","前田慶次","上杉景勝","本多忠勝"],
+    answer:"直江兼続",
+    explain:"『愛』の前立ての兜や直江状で知られる上杉家の重臣です。"
+  },
+  {
+    q:"蜻蛉切、今日も異常なし。生涯で傷を負わなかったとか言われがち。",
+    tags:"#徳川四天王 #蜻蛉切 #猛将",
+    choices:["本多忠勝","井伊直政","榊原康政","酒井忠次"],
+    answer:"本多忠勝",
+    explain:"徳川四天王の一人で、名槍『蜻蛉切』の使い手です。"
+  },
+  {
+    q:"赤備えで突撃。戦場で目立つ？むしろ目立ってこそ意味がある。",
+    tags:"#赤備え #井伊家 #徳川四天王",
+    choices:["井伊直政","山県昌景","真田幸村","飯富虎昌"],
+    answer:"井伊直政",
+    explain:"徳川四天王の一人で、井伊の赤備えで知られます。"
+  },
+  {
+    q:"日本一の兵と言われたけど、最後まで徳川に一泡吹かせたかった。",
+    tags:"#真田丸 #大坂の陣 #赤備え",
+    choices:["真田幸村","真田昌幸","真田信之","後藤又兵衛"],
+    answer:"真田幸村",
+    explain:"大坂の陣で活躍し、日本一の兵と称された武将です。"
+  },
+  {
+    q:"表も裏も読んでこそ戦。小勢でも策で大軍を止めるのが真田流。",
+    tags:"#真田家 #上田合戦 #策士",
+    choices:["真田昌幸","黒田官兵衛","竹中半兵衛","宇喜多直家"],
+    answer:"真田昌幸",
+    explain:"上田合戦で徳川軍を苦しめた真田家の策士です。"
+  },
+  {
+    q:"軍師は前に出すぎず、勝ち筋だけを置いて去る。半兵衛、仕事完了。",
+    tags:"#軍師 #秀吉 #稲葉山城",
+    choices:["竹中半兵衛","黒田官兵衛","山本勘助","島左近"],
+    answer:"竹中半兵衛",
+    explain:"秀吉に仕えた天才軍師として知られます。"
+  },
+  {
+    q:"幽閉されても、片足が悪くても、頭脳は折れない。天下の設計図、描きます。",
+    tags:"#軍師 #官兵衛 #黒田家",
+    choices:["黒田官兵衛","竹中半兵衛","小早川隆景","毛利元就"],
+    answer:"黒田官兵衛",
+    explain:"豊臣秀吉に仕えた名軍師で、黒田家の基礎を築きました。"
+  },
+  {
+    q:"賤ヶ岳の一番槍、いただきました。槍一本で成り上がるのが加藤流。",
+    tags:"#賤ヶ岳七本槍 #虎退治 #熊本城",
+    choices:["加藤清正","福島正則","脇坂安治","片桐且元"],
+    answer:"加藤清正",
+    explain:"賤ヶ岳七本槍の一人で、熊本城築城や虎退治の逸話で有名です。"
+  },
+  {
+    q:"酒の勢いで槍を失った？でも戦ではちゃんと強いので許してほしい。",
+    tags:"#賤ヶ岳七本槍 #福島家 #関ヶ原",
+    choices:["福島正則","加藤清正","池田輝政","浅野幸長"],
+    answer:"福島正則",
+    explain:"賤ヶ岳七本槍の一人で、関ヶ原では東軍として戦いました。"
+  },
+  {
+    q:"槍の又兵衛、今日も前線。大坂の陣でも武名を残す。",
+    tags:"#後藤又兵衛 #大坂の陣 #猛将",
+    choices:["後藤又兵衛","可児才蔵","母里太兵衛","長宗我部盛親"],
+    answer:"後藤又兵衛",
+    explain:"黒田家に仕えた後、大坂の陣で豊臣方として戦った猛将です。"
+  },
+  {
+    q:"黒田節？酒は飲める。槍も取れる。名物も持ち帰れる。",
+    tags:"#黒田節 #日本号 #母里",
+    choices:["母里太兵衛","後藤又兵衛","可児才蔵","黒田長政"],
+    answer:"母里太兵衛",
+    explain:"名槍『日本号』を飲み取った逸話で、黒田節に歌われる武将です。"
+  },
+  {
+    q:"鬼島津、退き口を開始。逃げるんじゃない、敵中突破だ。",
+    tags:"#島津 #関ヶ原 #退き口",
+    choices:["島津義弘","島津家久","島津義久","立花宗茂"],
+    answer:"島津義弘",
+    explain:"関ヶ原の島津の退き口で知られる薩摩の猛将です。"
+  },
+  {
+    q:"九州の名将です。負けても評価が落ちないタイプ、むしろ強さがバレる。",
+    tags:"#立花家 #西国無双 #関ヶ原",
+    choices:["立花宗茂","鍋島直茂","大友宗麟","龍造寺隆信"],
+    answer:"立花宗茂",
+    explain:"西国無双と称された名将で、関ヶ原後も復活した珍しい大名です。"
+  },
+  {
+    q:"雷神の娘、立花の名は背負います。城を守る覚悟なら負けない。",
+    tags:"#女武者 #立花誾千代 #立花家",
+    choices:["立花誾千代","濃姫","お市の方","淀殿"],
+    answer:"立花誾千代",
+    explain:"立花道雪の娘で、武勇の逸話が残る女性です。"
+  },
+  {
+    q:"四国はだいたい取った。土佐から始めて、気づけば一領具足が大活躍。",
+    tags:"#土佐 #四国 #一領具足",
+    choices:["長宗我部元親","三好長慶","河野通直","十河一存"],
+    answer:"長宗我部元親",
+    explain:"土佐から勢力を広げ、四国統一に迫った大名です。"
+  },
+  {
+    q:"近畿を先に押さえたのは私。信長より前に天下人っぽいことをしていた説。",
+    tags:"#三好政権 #畿内 #阿波",
+    choices:["三好長慶","松永久秀","足利義輝","細川晴元"],
+    answer:"三好長慶",
+    explain:"畿内で大きな権力を握り、信長以前の天下人とも評されます。"
+  },
+  {
+    q:"爆発オチなら任せろ。茶釜と一緒に散る、そんな最期も悪くない。",
+    tags:"#松永久秀 #平蜘蛛 #爆死説",
+    choices:["松永久秀","斎藤道三","宇喜多直家","荒木村重"],
+    answer:"松永久秀",
+    explain:"名物茶釜『平蜘蛛』とともに爆死したという逸話で有名です。"
+  },
+  {
+    q:"美濃のマムシです。油売りから国主へ。成り上がり方なら任せなさい。",
+    tags:"#美濃 #マムシ #下克上",
+    choices:["斎藤道三","斎藤義龍","織田信秀","浅井久政"],
+    answer:"斎藤道三",
+    explain:"美濃のマムシと呼ばれた下克上の代表的な戦国大名です。"
+  },
+  {
+    q:"姉川の水、今日は赤く染まった。信長の妹を妻にした人生、重すぎる。",
+    tags:"#浅井家 #姉川 #お市",
+    choices:["浅井長政","朝倉義景","柴田勝家","織田信雄"],
+    answer:"浅井長政",
+    explain:"お市の方を妻にし、のちに信長と敵対した北近江の大名です。"
+  },
+  {
+    q:"越前からのんびりしていたら、信長のスピード感についていけなかった件。",
+    tags:"#朝倉家 #越前 #一乗谷",
+    choices:["朝倉義景","浅井長政","六角義賢","足利義昭"],
+    answer:"朝倉義景",
+    explain:"越前の大名で、浅井長政とともに信長と対立しました。"
+  },
+  {
+    q:"鬼柴田、ここにあり。最後はお市様と北ノ庄で覚悟を決める。",
+    tags:"#鬼柴田 #北ノ庄 #賤ヶ岳",
+    choices:["柴田勝家","丹羽長秀","滝川一益","佐久間信盛"],
+    answer:"柴田勝家",
+    explain:"織田家の重臣で、賤ヶ岳の戦い後に北ノ庄城で最期を迎えました。"
+  },
+  {
+    q:"前田家、槍で出世しました。若い頃は派手、後年は超堅実。",
+    tags:"#槍の又左 #加賀百万石 #前田",
+    choices:["前田利家","前田慶次","佐々成政","蒲生氏郷"],
+    answer:"前田利家",
+    explain:"槍の又左と呼ばれ、加賀前田家の基礎を築きました。"
+  },
+  {
+    q:"傾奇者、参上。普通に生きるくらいなら、派手に笑って戦場へ行く。",
+    tags:"#傾奇者 #前田慶次 #花の慶次",
+    choices:["前田慶次","前田利家","直江兼続","可児才蔵"],
+    answer:"前田慶次",
+    explain:"傾奇者として有名で、後世の創作でも人気の高い武将です。"
+  },
+  {
+    q:"蒲生の美意識、城にも茶にも戦にも出る。会津を任された男です。",
+    tags:"#蒲生氏郷 #会津 #利休七哲",
+    choices:["蒲生氏郷","細川忠興","古田織部","高山右近"],
+    answer:"蒲生氏郷",
+    explain:"信長・秀吉に仕え、会津を治めた文武両道の武将です。"
+  },
+  {
+    q:"茶の湯も戦も、こだわりが強すぎると言われます。妻の件は触れないで。",
+    tags:"#細川忠興 #ガラシャ #茶人",
+    choices:["細川忠興","古田織部","蒲生氏郷","小堀遠州"],
+    answer:"細川忠興",
+    explain:"細川ガラシャの夫で、茶人としても知られる武将です。"
+  },
+  {
+    q:"織部好み、ちょっと歪んでる？そこが良い。茶の世界も戦国です。",
+    tags:"#古田織部 #茶人 #織部焼",
+    choices:["古田織部","千利休","細川忠興","小堀遠州"],
+    answer:"古田織部",
+    explain:"武将であり茶人。織部焼や独特の美意識で知られます。"
+  },
+  {
+    q:"茶室から天下人を見てきました。わび茶、派手な黄金には負けません。",
+    tags:"#千利休 #茶の湯 #秀吉",
+    choices:["千利休","古田織部","今井宗久","津田宗及"],
+    answer:"千利休",
+    explain:"戦国時代を代表する茶人で、豊臣秀吉に仕えました。"
+  },
+  {
+    q:"キリシタン大名です。信仰と戦国サバイバル、両立が難しすぎる。",
+    tags:"#キリシタン大名 #高槻 #追放",
+    choices:["高山右近","大友宗麟","小西行長","有馬晴信"],
+    answer:"高山右近",
+    explain:"信仰を貫いたキリシタン大名として知られます。"
+  },
+  {
+    q:"九州でキリスト教に興味津々。南蛮文化、めちゃくちゃ気になる。",
+    tags:"#大友宗麟 #キリシタン #豊後",
+    choices:["大友宗麟","龍造寺隆信","島津義久","鍋島直茂"],
+    answer:"大友宗麟",
+    explain:"豊後の大名で、キリシタン大名としても知られます。"
+  },
+  {
+    q:"肥前の熊です。勢いはすごい。でも沖田畷だけは思い出したくない。",
+    tags:"#龍造寺隆信 #肥前の熊 #沖田畷",
+    choices:["龍造寺隆信","鍋島直茂","大友宗麟","島津家久"],
+    answer:"龍造寺隆信",
+    explain:"肥前の熊と呼ばれた大名で、沖田畷の戦いで敗れました。"
+  },
+  {
+    q:"表に出すぎず、でも最後に家を残す。鍋島流の生存戦略です。",
+    tags:"#鍋島直茂 #佐賀 #龍造寺",
+    choices:["鍋島直茂","龍造寺隆信","立花宗茂","黒田長政"],
+    answer:"鍋島直茂",
+    explain:"龍造寺家を支え、のちの佐賀藩鍋島家につながる人物です。"
+  },
+  {
+    q:"宇喜多家、だいたい毒と謀略の噂がつきまとう。戦国はきれいごとだけじゃない。",
+    tags:"#宇喜多直家 #謀将 #備前",
+    choices:["宇喜多直家","宇喜多秀家","小早川秀秋","毛利輝元"],
+    answer:"宇喜多直家",
+    explain:"謀略家として知られる備前の戦国大名です。"
+  },
+  {
+    q:"若くして五大老。でも関ヶ原で負けたあとの人生が長すぎる。",
+    tags:"#宇喜多秀家 #五大老 #八丈島",
+    choices:["宇喜多秀家","小早川秀秋","毛利輝元","上杉景勝"],
+    answer:"宇喜多秀家",
+    explain:"五大老の一人で、関ヶ原後に八丈島へ流されました。"
+  },
+  {
+    q:"西軍総大将っぽい位置にいたけど、実は動きが難しすぎた。",
+    tags:"#毛利輝元 #関ヶ原 #西軍",
+    choices:["毛利輝元","毛利元就","吉川広家","小早川隆景"],
+    answer:"毛利輝元",
+    explain:"関ヶ原で西軍の総大将とされた毛利家の当主です。"
+  },
+  {
+    q:"弁当を食べていたわけではありません。動かない判断にも事情がある。",
+    tags:"#吉川広家 #関ヶ原 #毛利",
+    choices:["吉川広家","小早川隆景","安国寺恵瓊","毛利輝元"],
+    answer:"吉川広家",
+    explain:"関ヶ原で毛利勢の動きを抑えた人物として知られます。"
+  },
+  {
+    q:"信長包囲網の投稿を何度も作ったのに、なぜ毎回うまくいかないのか。",
+    tags:"#室町幕府 #信長包囲網 #将軍",
+    choices:["足利義昭","足利義輝","三好長慶","松永久秀"],
+    answer:"足利義昭",
+    explain:"室町幕府最後の将軍で、信長と対立しました。"
+  },
+  {
+    q:"剣豪将軍、最期まで刀を取る。将軍でも戦わなければならない時代。",
+    tags:"#足利義輝 #剣豪将軍 #室町",
+    choices:["足利義輝","足利義昭","細川晴元","三好義継"],
+    answer:"足利義輝",
+    explain:"剣豪将軍と呼ばれ、襲撃を受けて討たれました。"
+  },
+  {
+    q:"信長に降るか、戦うか。浅井・朝倉・一向一揆、周りの圧がすごい。",
+    tags:"#一向一揆 #石山本願寺 #信長",
+    choices:["顕如","足利義昭","朝倉義景","本願寺教如"],
+    answer:"顕如",
+    explain:"石山本願寺を率い、織田信長と長く対立しました。"
+  },
+  {
+    q:"越前・加賀の一揆勢、今日も団結。大名だけが戦国の主役じゃない。",
+    tags:"#一向一揆 #加賀 #本願寺",
+    choices:["一向一揆","雑賀衆","根来衆","国人衆"],
+    answer:"一向一揆",
+    explain:"本願寺門徒を中心とした一揆勢で、戦国大名と対抗しました。"
+  },
+  {
+    q:"鉄砲なら雑賀におまかせ。信長相手でも撃ち合う覚悟はあります。",
+    tags:"#雑賀衆 #鉄砲 #紀伊",
+    choices:["雑賀孫一","滝川一益","明智光秀","島津義弘"],
+    answer:"雑賀孫一",
+    explain:"紀伊の鉄砲集団・雑賀衆の代表的存在として知られます。"
+  },
+  {
+    q:"忍びは目立たないのが仕事。伊賀越え、案内ルート確認しました。",
+    tags:"#伊賀 #忍者 #徳川",
+    choices:["服部半蔵","百地丹波","風魔小太郎","加藤段蔵"],
+    answer:"服部半蔵",
+    explain:"徳川家康に仕えた忍者・武将として有名です。"
+  },
+  {
+    q:"風魔です。夜の小田原周辺、ちょっと通りますよ。",
+    tags:"#風魔 #小田原 #忍び",
+    choices:["風魔小太郎","服部半蔵","百地丹波","猿飛佐助"],
+    answer:"風魔小太郎",
+    explain:"後北条氏に仕えたとされる風魔一党の伝説的な忍びです。"
+  }
+];
+
+const quizData = [];
+for(let i = 0; i < 4; i++){
+  baseQuizData.forEach(item => {
+    quizData.push({
+      q:item.q,
+      tags:item.tags,
+      choices:[...item.choices],
+      answer:item.answer,
+      explain:item.explain
+    });
+  });
+}
+
+let questions = [];
+let current = 0;
+let score = 0;
+let lock = false;
+
+function shuffle(arr){
+  for(let i = arr.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function startGame(){
+  questions = shuffle([...quizData]).slice(0,50);
+  current = 0;
+  score = 0;
+  lock = false;
+  document.getElementById("restart").style.display = "none";
+  showQuestion();
+}
+
+function showQuestion(){
+  lock = false;
+  const q = questions[current];
+
+  document.getElementById("count").textContent = `${current + 1} / 50`;
+  document.getElementById("score").textContent = `正解 ${score}`;
+  document.getElementById("question").textContent = q.q;
+  document.getElementById("tags").textContent = q.tags || "";
+  document.getElementById("result").innerHTML = "";
+
+  const choicesEl = document.getElementById("choices");
+  choicesEl.innerHTML = "";
+
+  shuffle([...q.choices]).forEach(choice => {
+    const btn = document.createElement("button");
+    btn.textContent = choice;
+    btn.onclick = () => checkAnswer(btn, choice);
+    choicesEl.appendChild(btn);
+  });
+}
+
+function checkAnswer(button, choice){
+  if(lock) return;
+  lock = true;
+
+  const q = questions[current];
+  const buttons = document.querySelectorAll("#choices button");
+
+  buttons.forEach(btn => {
+    btn.disabled = true;
+    if(btn.textContent === q.answer){
+      btn.classList.add("correct");
+    }
+  });
+
+  if(choice === q.answer){
+    score++;
+    button.classList.add("correct");
+    document.getElementById("result").innerHTML =
+      `正解！<div class="explain">${q.explain}</div>`;
+  }else{
+    button.classList.add("wrong");
+    document.getElementById("result").innerHTML =
+      `不正解… 正解は「${q.answer}」<div class="explain">${q.explain}</div>`;
+  }
+
+  document.getElementById("score").textContent = `正解 ${score}`;
+
+  setTimeout(() => {
+    current++;
+    if(current < questions.length){
+      showQuestion();
+    }else{
+      finishGame();
+    }
+  }, 1700);
+}
+
+function finishGame(){
+  document.getElementById("question").textContent =
+    `50問終了！ ${score}問正解！`;
+  document.getElementById("tags").textContent = "#結果発表 #戦国SNS";
+
+  document.getElementById("choices").innerHTML = "";
+
+  let message = "";
+  if(score >= 45){
+    message = "戦国SNSマスター！投稿のクセだけで武将を見抜けています！";
+  }else if(score >= 30){
+    message = "かなりの戦国通！武将の特徴をよくつかめています！";
+  }else{
+    message = "もう一度挑戦して、武将ごとのクセを覚えよう！";
+  }
+
+  document.getElementById("result").innerHTML = message;
+  document.getElementById("restart").style.display = "block";
+}
+
+function restartGame(){
+  startGame();
+}
+
+startGame();
+</script>
+
+</body>
+</html>
